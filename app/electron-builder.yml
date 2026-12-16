@@ -1,17 +1,17 @@
-appId: so.yogurt.app
-productName: Yogurt
-copyright: Copyright © 2026 Frigade
+appId: com.nikharjajoo.dummy
+productName: Dummy
+copyright: Copyright © 2026 Frigade (Yogurt), Dummy changes by nikharjajoo-tech
 # GitHub Releases: every v* tag builds Mac, Windows and Linux (.github/workflows/release.yml).
 # Fixed file names, so releases/latest/download/Yogurt-mac-arm64.dmg (and the Windows and Linux ones) point at the newest.
 # Installed copies update from the same release (latest-mac.yml, latest.yml, latest-linux.yml; src/main/updates.ts).
 # The website links the .dmg and, on Windows and Linux, the -setup copies release.yml adds; latest*.yml keep these names.
 publish:
   provider: github
-  owner: FrigadeHQ
-  repo: yogurt
+  owner: nikharjajoo-tech
+  repo: dummy
   releaseType: release
 extraMetadata:
-  name: yogurt
+  name: dummy
 # yogurt://meeting/<id> opens a meeting (src/main/meetingLink.ts): the Mac's Info.plist and the AppImage's desktop file
 # say so from here; the Windows app registers itself when it starts (the installer has no setting for it)
 protocols:
@@ -78,7 +78,7 @@ mac:
     - "!**/node_modules/node-llama-cpp/bins/{linux,win,mac-x64}*/**"
     # and only the Apple Silicon build of sherpa-onnx (telling speakers apart)
     - "!**/node_modules/sherpa-onnx-{linux,win,darwin-x64}*/**"
-  artifactName: Yogurt-mac-${arch}.${ext}
+  artifactName: Dummy-mac-${arch}.${ext}
   target:
     - target: dmg
       arch: [arm64]

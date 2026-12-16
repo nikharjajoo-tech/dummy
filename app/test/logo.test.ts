@@ -18,10 +18,11 @@ it('uses the approved Glug and Close outlines in the renderer and packaging', ()
   expect(paths(svg('wordmark.svg'))).toEqual([WORD])
   expect(paths(svg('icon.svg'))).toEqual([MARK])
   const lockup = renderToStaticMarkup(createElement(Wordmark, { height: 22 }))
-  expect(paths(lockup)).toEqual([MARK, WORD])
+  // Dummy: the lockup sets the name as text in place of Yogurt's lettering
+  expect(paths(lockup)).toEqual([MARK])
+  expect(lockup).toContain('>Dummy</text>')
   expect(lockup).toContain('viewBox="0 0 786.465752994 177.905"')
   expect(lockup).toContain('translate(-24.470906765 -0.0254777349527) scale(0.470594360865)')
-  expect(lockup).toContain('translate(209.465752994 0.905) scale(1)')
 })
 
 it('keeps the small mark in its square and fills 58% of the Mac tile', () => {

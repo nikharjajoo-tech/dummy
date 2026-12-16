@@ -46,7 +46,7 @@ import { logToFile, watchMainThread } from './log'
 import { beginReminderOnboarding, meetingRemindersSetting, detectsMeetings, includesRecordingCredit, tellsSpeakersApart, loadSettings, localeOf, keepsRecording, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, migrateVisibility, visibilityOf, summaryLanguageSetting } from './settings'
 import { CALL_GONE_MS, callOnMic, micPids, useCallApps, watchEveryMs, type MicApp } from './detect'
 import { systemLocale } from './locale'
-import { onLanguage, setLanguage, t } from '../shared/i18n'
+import { onLanguage, setBrand, setLanguage, t } from '../shared/i18n'
 import bundledCatalog from '../../../catalog/catalog.json'
 import licenses from '../../../catalog/licenses.json'
 import { loadCatalog } from './catalog'
@@ -80,6 +80,10 @@ import { activeMeeting, bindMeetingApp, changeAttendee, getMeeting, initMeetings
 import { deleteMeeting } from './deleteMeeting'
 import { emptyTrash, moveToTrash, purgeTrash } from './trash'
 import { isId, text, rewriteNote } from './ipcArgs'
+import { templateStore } from './dummy/templates'
+import { BRAND } from '../shared/brand'
+
+const DUMMY_SELF_UPDATES = false
 import { hookMics } from './mics'
 import { activeCapture, audioHelperPath, hookCapture, joinParts, onCaptureStart, onRecordingEvent, prepareAppend, recordingFinished, recordingPaused, recordingSettled, rejoinInterrupted, setMicMuted, setRecordingPaused, settleRecording, tell, type WarnCode } from './capture'
 import { createWidget } from './widget'
@@ -143,7 +147,8 @@ import type { MeetingCardsRequest, RecordingIndicator, NoteSaveResult, StartResu
 // the transcript's player streams each meeting's audio from here; seeking needs stream support (before ready)
 protocol.registerSchemesAsPrivileged([{ scheme: AUDIO_SCHEME, privileges: { standard: true, secure: true, stream: true } }])
 
-app.setName('Yogurt')
+app.setName(BRAND)
+setBrand(BRAND)
 // Windows shows notifications only for an app with this id (the installer's shortcut carries the same one, electron-builder appId)
 if (process.platform === 'win32') app.setAppUserModelId('so.yogurt.app')
 app.setPath('userData', userDataDir())
@@ -235,7 +240,7 @@ function createWindow() {
   const place = placeWindow(remember ? loadWindowState(stateFile) : null, screen.getAllDisplays().map((d) => d.workArea), { width: 1100, height: 760, minWidth: 720, minHeight: 520 })
   win = newWindow({
     x: place.x, y: place.y, width: place.width, height: place.height, minWidth: 720, minHeight: 520,
-    title: 'Yogurt',
+    title: BRAND,
     // Linux takes the dock and Alt+Tab icon from the window itself when no installed .desktop file claims it
     // (an AppImage, or pnpm dev); without one the desktop shows a generic gear
     ...(process.platform === 'linux' ? { icon: linuxWindowIcon() } : {}),
@@ -910,6 +915,7 @@ app.whenReady().then(() => {
     console.info('PREVIEW', `pid=${process.pid} profile=${userDataDir()} meetings=${store.meetings({ limit: 1000 }).length} to-ask=${toAsk.join(',') || 'none'}`)
   }
   const settingsFile = join(userDataDir(), 'settings.json')
+  const templates = templateStore(join(userDataDir(), 'templates.json'))
   initMeetings(store, () => loadSettings(settingsFile))
   // the person's own names, never given to the other side: the one in Settings and the Mac's
   setCalendarSelection(() => loadSettings(settingsFile))
@@ -1138,6 +1144,7 @@ app.whenReady().then(() => {
     // Windows and Linux: a note waiting while the model loads says so (a Mac shows what it always did)
     showLoading: platform !== 'darwin',
     summaryLanguage: () => summaryLanguageSetting(loadSettings(settingsFile)),
+    template: (m) => templates.templateFor(m),
     store, queue, model, language: meetingLanguage, onStop: onMeetingStopSaved, named: (id) => callNames.finished(id), earlier: (id) => readAhead.parts(id), me,
     transcribed: async (id) => { await recordingFinished(id); await transcriptFinished(id) },
     send: (v) => win?.webContents.send('notes:changed', v),
@@ -1449,6 +1456,15 @@ app.whenReady().then(() => {
     return true
   }
   ipcMain.handle('notes:write-again', (_e, id: unknown, note: unknown) => { writeAgain(id, note) })
+  // Dummy: note templates
+  ipcMain.handle('templates:for-meeting', (_e, id: unknown) => {
+    if (!isId(id)) throw new Error('bad meeting id')
+    return templates.choice(id, store.meeting(id))
+  })
+  ipcMain.handle('templates:list', () => templates.all())
+  ipcMain.handle('templates:choose', (_e, id: unknown, templateId: unknown) => isId(id) && typeof templateId === 'string' && templates.choose(id, templateId))
+  ipcMain.handle('templates:save', (_e, t: unknown, id: unknown) => templates.save(t, typeof id === 'string' ? id : undefined) ?? null)
+  ipcMain.handle('templates:remove', (_e, id: unknown) => typeof id === 'string' && templates.remove(id))
   app.on('will-quit', () => { void notes.stopGists(); engine.dispose() })
   // an earlier quit or crash may have left parts unjoined: try again now
   const rejoined = rejoinInterrupted(join(userDataDir(), 'meetings'), async dir => {
@@ -1804,7 +1820,8 @@ app.whenReady().then(() => {
   startDetection(() => calendarLinks?.invalidate(), mics, settingsFile)
   void setup.start()
   // new versions from GitHub Releases, downloaded in the background and installed on quit
-  const updatesAvailable = updatesOn({ packaged: app.isPackaged, fake: isFake(), profile: !!process.env.YOGURT_USER_DATA, platform: process.platform, appImage: !!process.env.APPIMAGE,
+  // Dummy: no self-updates until Dummy publishes its own releases (Yogurt's would replace it)
+  const updatesAvailable = DUMMY_SELF_UPDATES && updatesOn({ packaged: app.isPackaged, fake: isFake(), profile: !!process.env.YOGURT_USER_DATA, platform: process.platform, appImage: !!process.env.APPIMAGE,
     feed: app.isPackaged && existsSync(join(process.resourcesPath, 'app-update.yml')),
     preview: app.isPackaged && isPreviewBuild((() => { try { return readFileSync(join(app.getAppPath(), 'package.json'), 'utf8') } catch { return '' } })()) })
   hookUpdates({ file: join(userDataDir(), 'settings.json'), available: updatesAvailable, recording: () => !!activeMeeting(), quiet: () => !!quietStart?.quiet(),

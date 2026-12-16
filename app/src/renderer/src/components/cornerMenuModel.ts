@@ -12,6 +12,9 @@ export const cornerLinks = {
   feedback: projectRepository + '/issues/new',
 }
 
+/** Dummy: Yogurt's news, Discord and TestFlight rows aren't Dummy's */
+export const hiddenCornerRows: ReadonlySet<string> = new Set(['news', 'discord', 'ios'])
+
 export function restartState(status: UpdateStatus | undefined, recording: boolean) {
   if (status?.state !== 'ready') return 'hidden'
   return recording ? 'after-recording' : 'ready'

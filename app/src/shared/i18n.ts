@@ -102,7 +102,15 @@ export function onLanguage(l: () => void) {
 }
 
 /** The text in the current language */
-export const t = (text: string, vars?: Vars) => translate(tables, current, text, vars)
+/** Dummy: the name shown where Yogurt's texts say "Yogurt" (shared/brand.ts) */
+let brand = 'Yogurt'
+export const setBrand = (name: string) => { brand = name }
+/** Dummy: text Dummy added. Shown in English for now: scripts/i18n-keys.mjs doesn't collect it for the tables */
+export const en = (text: string, vars?: Vars) => t(text, vars)
+export const t = (text: string, vars?: Vars) => {
+  const out = translate(tables, current, text, vars)
+  return brand === 'Yogurt' ? out : out.replace(/Yogurt/g, brand)
+}
 /** Marks text to translate where it's shown (lists and constants); returns it unchanged */
 export const msg = (text: string) => text
 

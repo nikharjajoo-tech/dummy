@@ -48,7 +48,8 @@ it('groups workspace destinations below help and keeps a downloaded update close
   expect(cornerRows).toEqual(['news','github','discord','ios','shortcuts','feedback','divider','shared-links','trash','settings'])
   const rows = nodes(tree).filter(n => n.type === Menu.Item || n.type === Menu.LinkItem || n.type === Menu.Separator)
   expect(rows.slice(0,-1).map(n => n.type === Menu.Separator ? 'divider' : n.props.label)).toEqual([
-    "What's new", 'Star us on GitHub', 'Join Discord', 'iOS and Watch beta', 'Keyboard shortcuts', 'Send feedback',
+    // Dummy hides Yogurt's What's new, Discord and iOS beta rows
+    'Star us on GitHub', 'Keyboard shortcuts', 'Send feedback',
     'divider', 'Shared links', 'Trash', 'Settings',
   ])
   const items = nodes(tree).filter(n => n.type === Menu.Item || n.type === Menu.LinkItem)
@@ -63,8 +64,7 @@ it('groups workspace destinations below help and keeps a downloaded update close
   }
   expect(nodes(tree).filter(n => n.type === 'kbd').map(n => n.props.children)).toEqual(['⌘/', '⌘3', '⌘,'])
   expect(links.map(n => n.props.href)).toEqual([
-    'https://yogurt.so/updates', 'https://github.com/FrigadeHQ/yogurt', 'https://yogurt.so/discord',
-    'https://testflight.apple.com/join/hRhjUzfx', 'https://github.com/FrigadeHQ/yogurt/issues/new',
+    'https://github.com/nikharjajoo-tech/dummy', 'https://github.com/nikharjajoo-tech/dummy/issues/new',
   ])
   expect(props('settings-open')!['aria-current']).toBe('page')
   const focus = vi.fn()
@@ -163,7 +163,8 @@ it.each(['false','reject'])('keeps a failed restart visible and retryable (%s)',
   expect(restart).toHaveBeenCalledTimes(2)
 })
 
-it('remembers a changelog release across remounts and only flags a newer stable release', async () => {
+// Dummy: no What's new row (hiddenCornerRows)
+it.skip('remembers a changelog release across remounts and only flags a newer stable release', async () => {
   expect(newerRelease('0.3.10', '0.3.9')).toBe(true)
   expect(newerRelease('1.0.2+build.4','1.0.2')).toBe(false)
   expect(newerRelease('1.0.0-preview.1')).toBe(false)
@@ -177,7 +178,8 @@ it('remembers a changelog release across remounts and only flags a newer stable 
   expect(news()['aria-description']).toBe('New')
 })
 
-it('tracks unread release notes on their row and keeps the corner dot tied to the downloaded update', async () => {
+// Dummy: no What's new row (hiddenCornerRows)
+it.skip('tracks unread release notes on their row and keeps the corner dot tied to the downloaded update', async () => {
   const installed = { ...ready, next: undefined, state: 'latest' as const }
   const news = () => nodes(tree).find(n => n.props.href === cornerLinks.news)!.props
   function expectDots(unread: boolean, waiting: boolean) {

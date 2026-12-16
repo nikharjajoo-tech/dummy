@@ -190,6 +190,17 @@ export type YogurtApi = {
     /** status, the draft as it is written, and the saved notes; returns the way to stop listening */
     onChange(cb: (v: NoteView) => void): () => void
   }
+  /** Dummy: note templates */
+  templates: {
+    /** the templates, what this meeting is set to (a template's id or "auto") and the one that gives */
+    forMeeting(meetingId: string): Promise<import('./templates').TemplateChoice>
+    list(): Promise<import('./templates').Template[]>
+    /** sets the meeting's template ("auto" picks from its title); false when there is no such template */
+    choose(meetingId: string, templateId: string): Promise<boolean>
+    /** adds one (no id) or changes one of theirs; null when it isn't a template (a name and a section at least) */
+    save(template: { name: string; keywords: string[]; sections: import('./templates').TemplateSection[] }, id?: string): Promise<import('./templates').Template | null>
+    remove(id: string): Promise<boolean>
+  }
   share: {
     get(meetingId: string): Promise<import('./sharing').ShareView>
     list(): Promise<import('./sharing').SharedLink[]>

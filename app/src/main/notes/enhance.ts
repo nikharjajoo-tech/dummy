@@ -4,6 +4,7 @@ import { REWRITE_NOTE_MAX } from '../../shared/rewriteNote'
 import type { Person, Segment } from '../store'
 import { LOCALES } from '../../shared/i18n'
 import { respell, spellingLine, type MeetingWords } from '../vocab'
+import { templateRules, type Template } from '../../shared/templates'
 
 /**
  * Enhanced notes: the person's own notes plus the transcript, written up by the notes model as Markdown.
@@ -72,6 +73,8 @@ type PromptInput = {
   oneMic?: boolean
   /** a room whose voices were told apart: every line is a "Speaker", none says "You" (worked out from the transcript when left out) */
   noYou?: boolean
+  /** Dummy: the note template, whose sections replace the topic-by-topic shape (none or General: Yogurt's own) */
+  template?: Template
 }
 
 /**
@@ -109,6 +112,7 @@ export function enhancePrompt(i: PromptInput): string {
   const mins = i.minutes != null ? Math.max(1, Math.round(i.minutes)) : undefined
   // told "**You:**" is for the person the notes are for, a model put it on a next step of a meeting where no line says "You"
   const noYou = i.noYou ?? noYouIn(i.parts ? '' : i.transcript)
+  const fixed = !!i.template?.sections.length
   return [
     ...(i.parts ? [
       'You will write the notes for a meeting that just ended. It was long, so here are notes on each part of it, in order, written from its transcript ("You" is the person these notes are for):',
@@ -133,7 +137,7 @@ export function enhancePrompt(i: PromptInput): string {
     ...(i.spelling ? [i.spelling] : []),
     '- Markdown only. Start right away with the first "## " topic: no title, no introduction, nothing after the last bullet.',
     '- Notes are about the work: customers, deals and prices, numbers, plans, problems, launches, what each person is working on, what was decided. Leave out what was off topic: small talk, greetings, weekends and trips, hobbies, side projects, jokes, gear, errands and other personal chat, and talk about the call itself. Something personal goes in only if the meeting was about it.',
-    '- One "## " section per topic, most important first, each named after what it is about in a few specific words (like "Pricing for Acme renewal" or "Desktop app launch", never "Discussion", "Updates" or "Topic 1"). Bring together what was said about one topic at different times. When people took turns giving their own updates, a section per person, like "## Maya\'s updates", works well.',
+    ...(fixed ? templateRules(i.template, lang) : ['- One "## " section per topic, most important first, each named after what it is about in a few specific words (like "Pricing for Acme renewal" or "Desktop app launch", never "Discussion", "Updates" or "Topic 1"). Bring together what was said about one topic at different times. When people took turns giving their own updates, a section per person, like "## Maya\'s updates", works well.']),
     '- Under each topic, "- " bullets with real substance: what was said, found, proposed or decided, and why. Keep the concrete details: names of customers and companies, numbers, prices, dates, tools, and who said it when that matters. A bullet is one full point of up to about 20 words, starting with the point (never "The team discussed"). More detail goes in "  - " bullets under it.',
     '- A decision or an open question goes in its topic, said plainly ("Decided: no paid placements for now"). Write "Decided:" only when the transcript has someone clearly deciding or agreeing to it, and never a "Decided:" line saying nothing was decided.',
     '- Copy numbers, amounts, dates and durations exactly as said. A figure given as a guess ("about", "roughly", "I think") stays a guess.',
@@ -141,7 +145,9 @@ export function enhancePrompt(i: PromptInput): string {
     '- Cover the whole meeting, the end as well. A short meeting gets fewer sections, not thinner ones.',
     '- **Bold** rarely: a deadline, a big number or a key term, a few times in all.',
     ...(mine ? [
-      '- Their notes steer these: what they flagged gets a "## " topic or a bullet of its own, and facts they typed that the transcript lacks go in, in the topic they belong to.',
+      fixed
+        ? '- Their notes steer these: what they flagged gets a bullet of its own in the section it fits, and facts they typed that the transcript lacks go in, in the section they belong to.'
+        : '- Their notes steer these: what they flagged gets a "## " topic or a bullet of its own, and facts they typed that the transcript lacks go in, in the topic they belong to.',
       '- Write it all in your own words and in the shape below, blended into the topics: never copy their lines, labels (like "GOAL", "WHO" or "CLOSE"), headings or numbering, and never give their notes a section of their own.',
       '- Their notes can be a plan or a script made before the meeting: a question or step in it goes in only if the transcript shows it was asked or done, with what came of it.',
     ] : []),
@@ -149,11 +155,7 @@ export function enhancePrompt(i: PromptInput): string {
     `- Last, "## Next steps" (in ${i.summaryLanguage ? 'the same language as the rest of the notes' : lang}) only if someone said they would do something after the meeting: one bullet each, as "- **Name:** what they will do, by when" (when only if it was said),${noYou ? '' : ' "**You:**" for the person these notes are for,'} plain words for someone without a name, like "**The designer:**". Leave out jokes, personal errands and what was already done during the meeting. Otherwise leave the section out.`,
     '',
     'The shape, with made-up placeholders:',
-    '## <topic>',
-    '- <point>',
-    '  - <detail>',
-    '## <topic>',
-    '- <point>',
+    ...(fixed ? i.template!.sections.filter((x) => !/^next steps$/i.test(x.title)).slice(0, 2).flatMap((x) => [`## ${x.title}`, '- <point>', '  - <detail>']) : ['## <topic>', '- <point>', '  - <detail>', '## <topic>', '- <point>']),
     '## Next steps',
     '- **<Name>:** <task>, by <when>',
     ...rewriteInstruction(i.note),
@@ -352,6 +354,8 @@ export type EnhanceInput = {
    * own, with that job's model), so the title never holds them back. It answers '' when the model gives nothing useful or fails.
    */
   titleLater?: (ask: (llm: Llm) => Promise<string>) => void
+  /** Dummy: the note template */
+  template?: Template
 }
 
 /** a title's most characters; a longer answer is cut at a word */
@@ -412,7 +416,7 @@ export async function enhance(input: EnhanceInput, llm: Llm, onToken: (text: str
   let first = Infinity, last = -Infinity
   for (const s of input.segments) { first = Math.min(first, s.startMs); last = Math.max(last, s.endMs) }
   const minutes = input.segments.length ? (last - first) / 60_000 : undefined
-  const base = { note: input.note, title: input.meeting.title, attendees: input.meeting.attendees, mine: input.mine, language, summaryLanguage, minutes, me: input.me, spelling: input.words && spellingLine(input.words), oneMic: oneMic(input.segments) }
+  const base = { note: input.note, title: input.meeting.title, attendees: input.meeting.attendees, mine: input.mine, language, summaryLanguage, minutes, me: input.me, spelling: input.words && spellingLine(input.words), oneMic: oneMic(input.segments), template: input.template }
   const segments = input.words ? input.segments.map((x) => ({ ...x, text: respell(x.text, input.words!) })) : input.segments
   let transcript = transcriptText(segments)
   // worked out here, from the lines themselves: once a long meeting is notes on its parts there are none to tell by

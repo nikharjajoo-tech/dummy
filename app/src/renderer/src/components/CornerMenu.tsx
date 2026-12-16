@@ -8,7 +8,7 @@ import { Keyboard, Link, Megaphone, Smartphone, MessageCircle, RotateCw, Sidebar
 import type { UpdateStatus } from '../../../shared/types'
 import { dirOf, language, t } from '../../../shared/i18n'
 import { keys } from '../keys'
-import { cornerLinks, cornerRows, knownRelease, newerRelease, restartState } from './cornerMenuModel'
+import { cornerLinks, cornerRows, hiddenCornerRows, knownRelease, newerRelease, restartState } from './cornerMenuModel'
 
 const seenKey = 'yogurt.corner-menu.opened-release'
 // Older builds saved the ready version here when the menu was opened.
@@ -122,7 +122,7 @@ export function CornerMenu({ visible, section, recording, go, shortcuts }: { vis
                 if (entering && (event.movementX || event.movementY)) setEntering(false)
               }}
               finalFocus={destination.current ? false : undefined}>
-              {cornerRows.map(id => {
+              {cornerRows.filter(id => !hiddenCornerRows.has(id)).map(id => {
                 if (id === 'divider') return <Menu.Separator key={id} className="workspace-menu-divider" />
                 const Icon = id === 'github' || id === 'discord' ? null : glyphs[id]
                 const icon = Icon ? <Icon size={15} aria-hidden="true" /> : <span className={'corner-mark ' + id} aria-hidden="true" />

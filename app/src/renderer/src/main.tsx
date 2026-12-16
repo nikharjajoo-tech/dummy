@@ -18,6 +18,10 @@ import { Dictation } from './windows/Dictation'
 import { AccessibilityPanel } from './windows/AccessibilityPanel'
 import { applyLanguage, useLanguage } from './i18n'
 import { applyAppIcon } from './appIcon'
+import { setBrand } from '../../shared/i18n'
+import { BRAND } from '../../shared/brand'
+
+setBrand(BRAND)
 
 // The floating panels use the same page and appearance as the main window.
 const Which = location.hash === '#prompt' ? Prompt : location.hash === '#widget' ? Widget : location.hash === '#dictation' ? Dictation

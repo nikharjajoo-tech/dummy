@@ -10,6 +10,7 @@ import { ModelsSettings } from '../components/ModelsSettings'
 import { settingsRoute, type SettingsDetail, type SettingsSection } from '../../../shared/routes'
 import { TRASH_DAYS } from '../../../shared/trash'
 import { detailFor, sectionFor, sections } from '../settingsSections'
+import { TemplatesSettings } from '../components/TemplatesSettings'
 import { BETA_FEATURES } from '../../../shared/beta'
 import { ImportSettings } from '../components/GranolaImport'
 import { AboutYogurt } from '../components/AboutYogurt'
@@ -20,7 +21,7 @@ import { ChevronLeft, Check, Copy, Download, Upload } from '../components/Icons'
 import type { RecordingIndicator, AppVisibility, CalendarStatus, AutoExportState, McpStatus, PermissionKind, PermissionStatus, SetupState, Theme, UpdateStatus } from '../../../shared/types'
 import { notesDownloadText, notesUpgradeSize } from '../notesSetup'
 import { PermissionRow } from '../components/PermissionRow'
-import { LOCALES, language, t } from '../../../shared/i18n'
+import { LOCALES, en, language, t } from '../../../shared/i18n'
 import { keys, onMac, osWords } from '../keys'
 import { applyLanguage } from '../i18n'
 import { flushOpenNotes } from '../noteAutosave'
@@ -226,6 +227,7 @@ export function Settings({ revision = 0, indexing = false, focus }: { revision?:
             <SummaryLanguage />
           </div>
         </>)}
+        {detailPage('recording', 'templates', en('Templates'), () => <TemplatesSettings />)}
         {detailPage('recording', 'summary-options', t('Summary options'), () => <>
           <div className="settings-group">
             <div className="settings-row">
@@ -427,6 +429,9 @@ export function Settings({ revision = 0, indexing = false, focus }: { revision?:
           </LoadingContent></div>
           <div className="settings-group">
             <SettingsDetailLink section="recording" detail="summary-options" label={t('Summary options')} description={t('Choose the notes model and copied-summary credit.')} value={null} />
+          </div>
+          <div className="settings-group">
+            <SettingsDetailLink section="recording" detail="templates" label={en('Templates')} description={en('Choose the sections each kind of meeting’s summary has.')} value={null} />
           </div>
         </>)}
         {page('notifications', () => <>

@@ -3,9 +3,11 @@ import { useLayoutEffect, useState } from 'react'
 import { X } from './Icons'
 import { REWRITE_NOTE_MAX } from '../../../shared/rewriteNote'
 import { t } from '../../../shared/i18n'
+import { TemplatePicker } from './TemplatePicker'
 
-export function RegenerateForm({ active, edited, disabled, hasSummary, onClose, onSubmit }: {
-  hasSummary: boolean; active: boolean; edited: boolean; disabled: boolean; onClose: () => void; onSubmit: (note: string) => void
+export function RegenerateForm({ meetingId, active, edited, disabled, hasSummary, onClose, onSubmit }: {
+  /** Dummy: the meeting, for its template */
+  meetingId?: string; hasSummary: boolean; active: boolean; edited: boolean; disabled: boolean; onClose: () => void; onSubmit: (note: string) => void
 }) {
   const [note, setNote] = useState('')
   useLayoutEffect(() => { if (active) setNote('') }, [active])
@@ -14,6 +16,7 @@ export function RegenerateForm({ active, edited, disabled, hasSummary, onClose, 
     <div className="summary-regenerate-heading"><span>{action}</span>
       <ActionTooltip><button type="button" className="ghost-btn workspace-icon" aria-label={t('Close')} onClick={onClose}><X size={14} aria-hidden="true" /></button></ActionTooltip>
     </div>
+    {meetingId && <TemplatePicker meetingId={meetingId} active={active} />}
     <input autoFocus data-testid="note-regenerate-input" className="summary-regenerate-input" aria-label={t('Note for the summary')}
       placeholder={t('Add a note, like shorter or in Spanish')} maxLength={REWRITE_NOTE_MAX} value={note}
       onChange={(e) => setNote(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && e.nativeEvent.isComposing) e.preventDefault() }} />

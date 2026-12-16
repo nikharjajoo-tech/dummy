@@ -6,7 +6,7 @@ export const settingsSections: readonly SettingsSection[] = allSections.filter((
 export const settingsDetails = {
   dictionary: ['recording', 'dictation'],
   'app-behavior': ['general'], updates: ['general'], 'keyboard-shortcuts': ['general'],
-  'recording-options': ['recording'], language: ['recording'], 'summary-options': ['recording'],
+  'recording-options': ['recording'], language: ['recording'], 'summary-options': ['recording'], templates: ['recording'],
   'dictation-options': ['dictation'],
   calendars: ['connections'], 'ai-apps': ['connections'], phone: ['connections'],
   models: ['storage'], backup: ['storage'],
