@@ -15,7 +15,7 @@ extraMetadata:
 # yogurt://meeting/<id> opens a meeting (src/main/meetingLink.ts): the Mac's Info.plist and the AppImage's desktop file
 # say so from here; the Windows app registers itself when it starts (the installer has no setting for it)
 protocols:
-  - name: Yogurt
+  - name: Dummy
     schemes: [yogurt]
 directories:
   # dist/ only: with another output folder electron-builder packs the whole project
@@ -128,7 +128,7 @@ win:
     - { from: resources, to: ., filter: ["recording-overlay*.png"] }
     # the tray's colour icons (tray.ts; @2x next to them), a Mac uses its template tray.png
     - { from: resources, to: ., filter: ["tray-color*.png", "tray-recording*.png"] }
-  artifactName: Yogurt-windows-${arch}.${ext}
+  artifactName: Dummy-windows-${arch}.${ext}
   # a release signs the DLLs and native modules too, not just the programs: with Windows Code Integrity on, an unsigned
   # whisper.dll or ggml.dll is blocked from loading and speech setup fails (#99)
   signExts: [".dll", ".node"]
@@ -166,7 +166,7 @@ linux:
     - { from: resources, to: ., filter: ["tray-color*.png", "tray-recording*.png"] }
     # the window's own icon (index.ts linuxWindowIcon): the dock shows it when no installed .desktop file names one
     - { from: build/icons/256x256.png, to: icon.png }
-  artifactName: Yogurt-linux-${arch}.${ext}
+  artifactName: Dummy-linux-${arch}.${ext}
   target:
     - target: AppImage
       arch: [x64]
@@ -177,7 +177,7 @@ linux:
   icon: build/icons
   category: Office
 dmg:
-  title: Yogurt
+  title: Dummy
   # build/background.png (+ @2x), from build/dmg-background.svg
   background: build/background.png
   iconSize: 128

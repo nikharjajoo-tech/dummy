@@ -41,7 +41,7 @@ it('pnpm dev:real has a profile of its own, and opens Electron through the launc
   const scripts = fileURLToPath(new URL('../scripts', import.meta.url))
   const from = { home: join('/Users', 'sam'), electronDir: join(scripts, '..', 'node_modules', 'electron'), scripts }
   const run = realRun({ ...from, env: {} })
-  const installed = join('/Users', 'sam', 'Library', 'Application Support', 'Yogurt')
+  const installed = join('/Users', 'sam', 'Library', 'Application Support', 'Dummy')
   expect(run.YOGURT_USER_DATA).toBe(`${installed} Dev`)
   expect(run.YOGURT_FAKE).toBe('')
   expect(existsSync(run.ELECTRON_EXEC_PATH)).toBe(true)

@@ -5,11 +5,12 @@
 // - Linux where unprivileged user namespaces are off (Ubuntu 24.04): Electron's chrome-sandbox has to be root's with
 //   mode 4755, and the folder can't have a space in its path (Chromium splits the helper's command at spaces).
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { devApp } from './dev-app.mjs'
 
 /** the switches Electron starts with: X11 through XWayland on a Wayland desktop, unless a switch was given by hand */
 export function electronArgs(platform, env, args) {
@@ -19,7 +20,7 @@ export function electronArgs(platform, env, args) {
 }
 
 /**
- * pnpm dev:real: the real recorder and models, in a profile of its own, never the one an installed Yogurt has.
+ * pnpm dev:real: the real recorder and models, in a profile of its own, never the one an installed Dummy has.
  * On a Mac Electron is opened the way Finder opens it (scripts/dev-real.sh, run in Electron's place), so the
  * microphone and the computer's sound are asked for, and allowed, in Electron's name and not the terminal's.
  */
@@ -27,7 +28,7 @@ export function realRun({ env, home, electronDir, scripts }) {
   return {
     // real, even from a terminal that is set up for test mode
     YOGURT_FAKE: '',
-    YOGURT_USER_DATA: env.YOGURT_USER_DATA || join(home, 'Library', 'Application Support', 'Yogurt Dev'),
+    YOGURT_USER_DATA: env.YOGURT_USER_DATA || join(home, 'Library', 'Application Support', 'Dummy Dev'),
     YOGURT_DEV_ELECTRON: join(electronDir, 'dist', 'Electron.app'),
     ELECTRON_EXEC_PATH: join(scripts, 'dev-real.sh'),
   }
@@ -56,6 +57,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1)
   }
   const env = real ? { ...process.env, ...realRun({ env: process.env, home: homedir(), electronDir, scripts }) } : process.env
+  if (real) {
+    // Dummy: the Mac shows Dummy, not Electron (scripts/dev-app.mjs)
+    const electronVersion = JSON.parse(readFileSync(join(electronDir, 'package.json'), 'utf8')).version
+    env.YOGURT_DEV_ELECTRON = devApp({ electronApp: env.YOGURT_DEV_ELECTRON, electronVersion, icon: join(app, 'build', 'icon.icns'), target: join(app, '.dev-app', 'Dummy.app') })
+    // the profile was "Yogurt Dev" before: it moves, models and meetings with it
+    const old = join(homedir(), 'Library', 'Application Support', 'Yogurt Dev')
+    if (!process.env.YOGURT_USER_DATA && existsSync(old) && !existsSync(env.YOGURT_USER_DATA)) renameSync(old, env.YOGURT_USER_DATA)
+  }
   const run = (cmd, args) => spawnSync(cmd, args, { cwd: app, stdio: 'inherit', env }).status ?? 1
 
   if (!existsSync(join(electronDir, 'path.txt'))) {

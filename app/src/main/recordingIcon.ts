@@ -33,7 +33,11 @@ export function hookRecordingIcon(d: { show: boolean; appIcon?(): AppIcon; indic
     try {
       if (os === 'darwin') {
         if (!app.dock) return
-        const name = choice === 'dynamic' ? null : `app-icons/${choice}${recording ? '-recording' : ''}`
+        // Dummy: a dev run is Electron's own app, so the bundle icon is Electron's: show Dummy's in its place
+        const devDock = !app.isPackaged && !!process.env.ELECTRON_RENDERER_URL
+        const name = choice === 'dynamic'
+          ? devDock ? `app-icons/dynamic-${nativeTheme.shouldUseDarkColors ? 'dark' : 'light'}` : null
+          : `app-icons/${choice}${recording ? '-recording' : ''}`
         const marked = choice === 'dynamic' && recording
         if (name !== dockImage) {
           // Electron's native implementation accepts null to restore NSApp's bundle icon.
