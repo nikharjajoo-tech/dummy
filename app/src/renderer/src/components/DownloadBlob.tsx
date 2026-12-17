@@ -1,12 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { createMotion, setReal, shapeAt, stepMotion, DROPS, SET_SECONDS } from '../../../shared/downloadBlob';
 import icon from '../../../../build/AppIcon.icon/icon.json';
-import { MARK, MARK_FIT } from '../../../shared/logo';
+import { PILLS, PILL_WIDTH } from '../../../shared/logo';
 import { useReducedMotion } from '../motion';
 // Onboarding always uses the app icon's standard appearance.
 const srgb = (fill: string) => `color(srgb ${fill.slice(5).split(',').slice(0, 3).join(' ')})`;
 const [faceStart, faceEnd] = icon['fill-specializations'][0].value['linear-gradient'].map(srgb);
-const markFill = srgb(icon.groups[0].layers[0]['fill-specializations'][0].value.solid);
+// each pill is a layer of its own, in its own colour
+const pillFills = icon.groups[0].layers.map(l => srgb(l['fill-specializations'][0].value.solid));
 
 /** Only the mass is filtered. The mark stays crisp as the icon takes shape. */
 export function DownloadBlob({ fraction, paused = false, onShown }: {
@@ -147,9 +148,9 @@ export function DownloadBlob({ fraction, paused = false, onShown }: {
             </g>
             <g className="mark-motion" transform="translate(120 120)">
                 <g className="crisp-mark" transform="scale(0.3898305084745763) translate(-128 -128)">
-                    <g transform="translate(52.10208070530504 52.10208070530504) scale(1.5179583858938992)"
-                        fill={markFill} filter={`url(#${id}-shadow)`}>
-                        <path d={MARK} transform={MARK_FIT} fillRule="evenodd" />
+                    {/* the mark at 80% of the tile, as in scripts/dummy-icons.cjs */}
+                    <g transform="translate(128 128) scale(1.475) translate(-64 -64)" filter={`url(#${id}-shadow)`}>
+                        {PILLS.map((p, i) => <rect key={i} x={p.x} y={p.y} width={PILL_WIDTH} height={p.h} rx={PILL_WIDTH / 2} fill={pillFills[i]} />)}
                     </g>
                 </g>
             </g>

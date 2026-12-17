@@ -18,7 +18,7 @@ import { glide } from '../motion'
 import { afterFinal, joinWords } from '../../../shared/liveWords'
 import { ScrollFade } from '../components/ScrollFade'
 import { useWidgetLayout, useWidgetMorph } from './widgetMorph'
-import { Logo } from '../components/Logo'
+import { DummyLogo } from '../components/DummyLogo'
 import { LevelBars } from '../components/LevelBars'
 import './notch.css'
 import { widgetSettings, type WidgetLayout } from '../../../shared/widgetMorph'
@@ -167,7 +167,7 @@ export function RecordingNotch({ view, time, layout }: RecordingProps) {
     <div ref={card} className="notch-shape" aria-hidden="true" />
     <ActionTooltip><button type="button" className="notch-open" aria-label={t('Open {title}', { title: view.title })} onClick={() => window.yogurt.widget.open()} /></ActionTooltip>
     <div className="notch-ears" dir="ltr">
-      <span className="notch-mark" aria-hidden="true"><Logo size={20} className="text-white" /></span>
+      <span className="notch-mark" aria-hidden="true"><DummyLogo size={20} tone="mono" className="text-white" /></span>
       <div className="notch-mic" inert={!hover.open} aria-hidden={!hover.open}>
         <MicToggle pill id={view.meetingId} state={view.micState} paused={view.paused || stopping} />
       </div>
@@ -181,7 +181,7 @@ export function RecordingNotch({ view, time, layout }: RecordingProps) {
     </div>
     <time className="notch-time" role="timer" dir="ltr" aria-hidden={!hover.open} aria-label={t('Recorded time')}>{time}</time>
     <div className="notch-reduced-header" aria-hidden="true" dir="ltr">
-      <span className="notch-mark"><Logo size={20} className="text-white" /></span>
+      <span className="notch-mark"><DummyLogo size={20} tone="mono" className="text-white" /></span>
     </div>
     {(live || showStatus) && <div className="notch-panel" inert={!hover.open} aria-hidden={!hover.open} onClick={e => {
       if (!(e.target as HTMLElement).closest('button')) window.yogurt.widget.open()

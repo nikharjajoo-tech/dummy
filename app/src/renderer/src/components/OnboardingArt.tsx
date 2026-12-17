@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { AudioLines, CalendarDays, Check, FileText, Mic, PhoneOff, Plus, Video, X } from './Icons'
 import type { GranolaStatus } from '../../../shared/granola'
 import type { PermissionKind } from '../../../shared/types'
-import { AppIcon, Logo } from './Logo'
+import { AppIcon } from './Logo'
+import { DummyLogo } from './DummyLogo'
 import { language, t } from '../../../shared/i18n'
 import { RecordingPill } from './RecordingPill'
 import { LevelBars } from './LevelBars'
@@ -174,7 +175,7 @@ export function GranolaArt({ status }: { status?: GranolaStatus }) {
   const result = status?.result
   const progress = result ? result.added + result.skipped + result.failures.length : 0
   return <div className="ob-scene"><div className="ob-card ob-import-list">
-    <div className="ob-card-head"><Logo size={16} />{t('Your meetings')}<span role="status">{result && (status.phase === 'idle'
+    <div className="ob-card-head"><DummyLogo size={16} label={false} />{t('Your meetings')}<span role="status">{result && (status.phase === 'idle'
       ? t('Added {count} meetings', { count: result.added })
       : t('{current} of {count}', { current: progress, count: result.total }))}</span></div>
     {status?.recent.length ? <ul>{status.recent.map(meeting => <li key={meeting.id} className="ob-import-row">

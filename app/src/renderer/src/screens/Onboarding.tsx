@@ -6,7 +6,7 @@ import { isEssential, pageBefore, pagesOf, stillNeeded, viaSystemSettings, type 
 import { DEFAULT_SHORTCUT, type DictationSettings } from '../../../shared/dictation'
 import type { GranolaMethod } from '../../../shared/granola'
 import { GranolaMethodPicker, quotaMessage, useGranolaImport } from '../components/GranolaImport'
-import { Wordmark } from '../components/Logo'
+import { DummyLogo } from '../components/DummyLogo'
 import { DictationArt, GranolaArt, ReadyArt, RecordArt, ScreenArt, WelcomeArt } from '../components/OnboardingArt'
 import { SettingsGuide } from '../components/SettingsGuide'
 import { CalendarLinkForm } from '../components/CalendarLinkForm'
@@ -77,7 +77,7 @@ export function Onboarding({ state, plan, onDone }: { state: SetupState; plan: O
   return (
     <div data-testid="onboarding" data-phase={state.phase} data-stage={page ?? 'progress'} className="setup-screen">
       <section ref={root} data-step={page ?? 'ready'} className="ob">
-        <div className="ob-brand"><Wordmark height={22} /></div>
+        <div className="ob-brand"><DummyLogo variant="lockup" size={22} /></div>
         {page === 'welcome' ? <Welcome key={page} onNext={next} />
           : page === 'permissions' ? <Permissions key={page} steps={plan.steps} answered={answered.current} back={back} change={change} onNext={next} />
             : page === 'import' ? <Import key={page} back={back} onNext={() => { void window.yogurt.granola.dismiss().finally(next) }} />
@@ -108,7 +108,7 @@ function Page({ testId, title, chooser, text, textTestId = 'step-reason', brand,
     <>
       <div data-testid={testId} className="ob-main">
         <div className="ob-copy">
-          {brand && <div className="ob-brand ob-intro-brand"><Wordmark height={22} /></div>}
+          {brand && <div className="ob-brand ob-intro-brand"><DummyLogo variant="lockup" size={22} /></div>}
           <h1 ref={heading} tabIndex={-1} data-testid="step-title" className="ob-title"><span>{title}</span></h1>
           {chooser}
           {text !== undefined && <p id="step-reason" data-testid={textTestId} className="ob-text">{text}</p>}

@@ -5,7 +5,7 @@ import { DirectionProvider } from '@base-ui/react/direction-provider'
 import { dirOf, language, t } from '../../../shared/i18n'
 import { Check, ChevronDown, Info } from './Icons'
 import { ActionTooltipPopup } from './ActionTooltipPopup'
-import { Logo } from './Logo'
+import { DummyLogo } from './DummyLogo'
 import { RecordingPill, StillMeter } from './RecordingPill'
 import { settingsDetailRoute, type SettingsSection, type SettingsDetail } from '../../../shared/routes'
 
@@ -118,7 +118,7 @@ export function SettingsChoices({ id, value, items, onValueChange, preview, ...p
           <path d="M33 23h20m-20 6h32m-32 6h26" stroke="var(--preview-mark)" strokeWidth="2" strokeLinecap="round" />
         </svg>) : item.value === 'pill' ? <RecordingPill time="" illustration /> : item.value === 'notch' ? (
           <span className="settings-notch-preview" dir="ltr">
-            <Logo size={20} className="text-white" />
+            <DummyLogo size={20} tone="mono" className="text-white" />
             <StillMeter />
           </span>
         ) : null}

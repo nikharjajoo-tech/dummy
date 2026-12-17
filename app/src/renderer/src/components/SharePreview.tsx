@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from '../motion'
-import { Logo } from './Logo'
+import { DummyLogo } from './DummyLogo'
 import { language } from '../../../shared/i18n'
 import lightPoster from '../assets/sharing/light.webp'
 import darkPoster from '../assets/sharing/dark.webp'
@@ -60,7 +60,7 @@ export function SharePreview({ title, startedAt, summary, transcript, working }:
       <video className="share-sky share-sky-dark" ref={mountVideo} src={darkSky} poster={darkPoster} muted loop playsInline />
     </>}
     <div className="share-stack" data-both={transcript}><i className="share-sheet" /><div ref={note} className="share-note">
-      <Logo size={20} className="share-yogurt-mark" /><div className="share-paper-copy">
+      <DummyLogo size={20} className="share-yogurt-mark" /><div className="share-paper-copy">
         <Line className="share-note-title" text={title} /><div className="share-note-meta"><Line className="share-note-date" text={date} /></div>
         {heading && <Line className="share-note-heading" text={heading} />}<Line className="share-note-text" text={opening} lines={3} />
       </div>

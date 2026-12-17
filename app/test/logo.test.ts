@@ -1,42 +1,53 @@
-import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
-import { MARK, MARK_FIT, WORD } from '../src/shared/logo'
-import { Logo, Wordmark } from '../src/renderer/src/components/Logo'
+import { LOCKUP_PILLS, LOGO_DARK, LOGO_LIGHT, MARK, PILLS } from '../src/shared/logo'
+import { DummyLogo } from '../src/renderer/src/components/DummyLogo'
 
-const svg = (name: string) => readFileSync(join(import.meta.dirname, '../build', name), 'utf8')
-const paths = (text: string) => [...text.matchAll(/ d="([^"]+)"/g)].map(m => m[1])
+const build = (name: string) => readFileSync(join(import.meta.dirname, '../build', name), 'utf8')
+const rects = (text: string) => [...text.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="18" height="([\d.]+)" rx="9"/g)].map(m => ({ x: +m[1], y: +m[2], h: +m[3] }))
 
-it('uses the approved Glug and Close outlines in the renderer and packaging', () => {
-  const hash = (path: string) => createHash('sha256').update(path).digest('hex')
-  expect(hash(MARK)).toBe('19159fb8ef9c8643e694ad107584ead5ec7d5231360dedbb18823915acf37b2e')
-  expect(hash(WORD)).toBe('9243304490ba2a40ad48dcbfb207a55c2c6ace84839ce56e43474b8d563070a1')
-  expect(paths(svg('logo.svg'))).toEqual([MARK])
-  expect(paths(svg('wordmark.svg'))).toEqual([WORD])
-  expect(paths(svg('icon.svg'))).toEqual([MARK])
-  const lockup = renderToStaticMarkup(createElement(Wordmark, { height: 22 }))
-  // Dummy: the lockup sets the name as text in place of Yogurt's lettering
-  expect(paths(lockup)).toEqual([MARK])
-  expect(lockup).toContain('>Dummy</text>')
-  expect(lockup).toContain('viewBox="0 0 786.465752994 177.905"')
-  expect(lockup).toContain('translate(-24.470906765 -0.0254777349527) scale(0.470594360865)')
+it('draws the approved 3-pill mark: short, tall, medium on a 128 square', () => {
+  expect(PILLS).toEqual([{ x: 23, y: 42, h: 44 }, { x: 55, y: 18, h: 92 }, { x: 87, y: 34, h: 60 }])
+  expect(LOCKUP_PILLS).toEqual([{ x: 12, y: 42, h: 44 }, { x: 40, y: 18, h: 92 }, { x: 68, y: 34, h: 60 }])
+  expect(LOGO_LIGHT.pills).toEqual(['#1E1D1A', '#2F6B57', '#9CC7B5'])
+  expect(LOGO_DARK.pills).toEqual(['#EDE9E0', '#86C9AF', '#4D8B74'])
+  // one outline per pill, for one-colour uses
+  expect(MARK.match(/M/g)).toHaveLength(3)
 })
 
-it('keeps the small mark in its square and fills 58% of the Mac tile', () => {
-  const corner = renderToStaticMarkup(createElement(Logo, { size: 18, className: 'corner-brand' }))
-  expect(paths(corner)).toEqual([MARK])
-  expect(corner).toContain('width="18" height="18"')
-  expect(corner).toContain('fill="currentColor"')
-  expect(corner).toContain(MARK_FIT)
-  const icon = svg('icon.svg')
-  expect(icon).toContain(MARK_FIT)
-  const transform = icon.match(/<g transform="translate\(([^ ]+) ([^)]+)\) scale\(([^)]+)\)" fill="#fff"/)!
-  const [, x, y, scale] = transform.map(Number)
-  const [, dx, dy, fit] = MARK_FIT.match(/translate\(([^ ]+) ([^)]+)\) scale\(([^)]+)\)/)!.map(Number)
-  expect(363 * fit * scale / 236).toBeCloseTo(.58, 6)
-  expect(x + (dx + 233.5 * fit) * scale).toBeCloseTo(128, 0)
-  expect(y + (dy + 162.5614 * fit) * scale).toBeCloseTo(128, 0)
+it('ships the same mark in the packaged SVGs', () => {
+  expect(rects(build('logo.svg'))).toEqual(PILLS)
+  expect(rects(build('wordmark.svg'))).toEqual(LOCKUP_PILLS)
+  expect(build('wordmark.svg')).toContain('>Dummy</text>')
+  expect(rects(build('icon.svg'))).toEqual(PILLS)
+  const composer = JSON.parse(build('AppIcon.icon/icon.json'))
+  expect(composer.groups[0].layers.map((l: { 'image-name': string }) => l['image-name'])).toEqual(['Short.svg', 'Tall.svg', 'Medium.svg'])
+  for (const name of ['Short', 'Tall', 'Medium']) expect(existsSync(join(import.meta.dirname, '../build/AppIcon.icon/Assets', `${name}.svg`))).toBe(true)
+  expect(existsSync(join(import.meta.dirname, '../build/AppIcon.icon/Assets/Glug.svg'))).toBe(false)
+})
+
+it('the mark follows the theme in colour, or the text colour in mono', () => {
+  const color = renderToStaticMarkup(createElement(DummyLogo, { size: 18 }))
+  expect(color).toContain('width="18" height="18"')
+  expect(color).toContain('viewBox="0 0 128 128"')
+  expect(rects(color)).toEqual(PILLS)
+  expect(color).toContain('var(--logo-pill-2, #2F6B57)')
+  expect(color).toContain('aria-label="Dummy"')
+  const mono = renderToStaticMarkup(createElement(DummyLogo, { size: 24, tone: 'mono', label: false }))
+  expect(mono).toContain(`d="${MARK}"`)
+  expect(mono).toContain('fill="currentColor"')
+  expect(mono).toContain('aria-hidden="true"')
+})
+
+it('the lockup sets the serif name after the pills', () => {
+  const lockup = renderToStaticMarkup(createElement(DummyLogo, { variant: 'lockup', size: 22 }))
+  expect(lockup).toContain('viewBox="0 0 520 128"')
+  expect(rects(lockup)).toEqual(LOCKUP_PILLS)
+  expect(lockup).toContain('>Dummy</text>')
+  expect(lockup).toContain('font-weight="600"')
+  expect(lockup).toContain('New York')
+  expect(lockup).toContain('var(--logo-word, #161513)')
 })

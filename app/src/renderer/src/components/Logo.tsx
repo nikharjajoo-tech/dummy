@@ -1,28 +1,6 @@
-import { BRAND } from '../../../shared/brand'
 import { appIconImage, appTile, useAppIcon } from '../appIcon'
-import { MARK, MARK_FIT } from '../../../shared/logo'
 
-/** The Yogurt mark. */
-export function Logo({ size = 28, className = 'text-accent' }: { size?: number; className?: string }) {
-  return (
-    <svg data-testid="logo" role="img" aria-label={BRAND} width={size} height={size} viewBox="0 0 100 100" className={`shrink-0 ${className}`}>
-      <path fill="currentColor" fillRule="evenodd" transform={MARK_FIT} d={MARK} />
-    </svg>
-  )
-}
-
-/** The mark with the name next to it, as on the website. Sized by its height. */
-export function Wordmark({ height = 32 }: { height?: number }) {
-  return (
-    <svg data-testid="wordmark" role="img" aria-label={BRAND} height={height} width={height * 786.465752994 / 177.905} viewBox="0 0 786.465752994 177.905" fillRule="evenodd" className="shrink-0">
-      <path fill="var(--accent)" transform="translate(-24.470906765 -0.0254777349527) scale(0.470594360865)" d={MARK} />
-      {/* Dummy: the name as text in place of Yogurt's lettering */}
-      <text className="fill-[#1C1C1E] dark:fill-[#F2F2F3]" x="209.465752994" y="140" fontSize="160" fontWeight="700" fontFamily="system-ui, -apple-system, sans-serif" letterSpacing="-4">{BRAND}</text>
-    </svg>
-  )
-}
-
-/** The app tile on Yogurt's cards follows the icon picked in Settings. Onboarding keeps the standard one: nothing is picked yet. */
+/** The app tile on Dummy's cards follows the icon picked in Settings. Onboarding keeps the standard one: nothing is picked yet. */
 export function AppIcon({ className, onboarding = false }: { className: string; onboarding?: boolean }) {
   const icon = useAppIcon()
   const light = onboarding ? appIconImage('mac-default') : appTile(icon, false), dark = onboarding ? light : appTile(icon, true)

@@ -8,14 +8,14 @@ import { ShortcutKeys } from './ShortcutKeys'
 import { onMac } from '../keys'
 import { advanceAnnouncement } from '../announcementMotion'
 import { ArrowLeft, FileText, Play, X } from './Icons'
-import { Logo } from './Logo'
+import { DummyLogo } from './DummyLogo'
 import { toasts } from './TrashToast'
 
 export type Announcement = { id: string; title: string; body: string; action: string; art?: ReactNode; layout?: 'illustration' | 'media' | 'plain' | 'compact'; open(): void; dismiss(): void | Promise<void> }
 
 export function ImportAnnouncementArt() {
   return <div className="announcement-import"><span className="meeting-identity"><FileText size={16} /></span>
-    <ArrowLeft size={16} className="announcement-import-arrow" /><Logo size={32} />
+    <ArrowLeft size={16} className="announcement-import-arrow" /><DummyLogo size={32} />
   </div>
 }
 

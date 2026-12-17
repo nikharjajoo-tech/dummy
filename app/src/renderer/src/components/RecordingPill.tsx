@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, CSSProperties } from 'react'
 import { LevelBars } from './LevelBars'
-import { Logo } from './Logo'
+import { DummyLogo } from './DummyLogo'
 import { MicOff } from './Icons'
 import { t } from '../../../shared/i18n'
 
@@ -18,7 +18,7 @@ export function RecordingPill({ time, expanded, muted, illustration, speaking, c
   return <div aria-label={t('Recording')} {...props} data-open={expanded} data-illustration={illustration || undefined} className={`widget-pill ${className}`}>
     <div className="widget-details" aria-hidden="true">
       <div className="widget-readout">
-        <span className="widget-brand"><Logo size={24} className="text-white" /></span>
+        <span className="widget-brand"><DummyLogo size={24} tone="mono" className="text-white" /></span>
         {illustration && speaking === undefined
           ? <StillMeter testId="widget-wave" color="var(--pill-accent)" />
           : <LevelBars testId="widget-wave" height={16} className="text-[var(--pill-accent)]" source={illustration ? 'illustration' : 'widget'} paused={illustration && !speaking} />}
