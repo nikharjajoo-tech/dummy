@@ -81,6 +81,8 @@ import { deleteMeeting } from './deleteMeeting'
 import { emptyTrash, moveToTrash, purgeTrash } from './trash'
 import { isId, text, rewriteNote } from './ipcArgs'
 import { templateStore } from './dummy/templates'
+import { actionItemStore } from './dummy/actionItems'
+import { isActionItemId } from '../shared/actionItems'
 import { BRAND } from '../shared/brand'
 
 const DUMMY_SELF_UPDATES = false
@@ -916,6 +918,7 @@ app.whenReady().then(() => {
   }
   const settingsFile = join(userDataDir(), 'settings.json')
   const templates = templateStore(join(userDataDir(), 'templates.json'))
+  const actionItems = actionItemStore(join(userDataDir(), 'action-items.json'))
   initMeetings(store, () => loadSettings(settingsFile))
   // the person's own names, never given to the other side: the one in Settings and the Mac's
   setCalendarSelection(() => loadSettings(settingsFile))
@@ -1465,6 +1468,13 @@ app.whenReady().then(() => {
   ipcMain.handle('templates:choose', (_e, id: unknown, templateId: unknown) => isId(id) && typeof templateId === 'string' && templates.choose(id, templateId))
   ipcMain.handle('templates:save', (_e, t: unknown, id: unknown) => templates.save(t, typeof id === 'string' ? id : undefined) ?? null)
   ipcMain.handle('templates:remove', (_e, id: unknown) => typeof id === 'string' && templates.remove(id))
+  // Dummy: action items, from every meeting's next steps
+  ipcMain.handle('actions:list', () => actionItems.list(
+    store.meetings({ limit: 1000 }).filter((m) => m.state === 'stopped' || m.state === 'done')
+      .map((m) => ({ id: m.id, title: m.title, startedAt: m.startedAt, enhanced: store.notes(m.id).enhanced })),
+    me(),
+  ))
+  ipcMain.handle('actions:set-done', (_e, id: unknown, done: unknown) => isActionItemId(id) && typeof done === 'boolean' && actionItems.setDone(id, done))
   app.on('will-quit', () => { void notes.stopGists(); engine.dispose() })
   // an earlier quit or crash may have left parts unjoined: try again now
   const rejoined = rejoinInterrupted(join(userDataDir(), 'meetings'), async dir => {

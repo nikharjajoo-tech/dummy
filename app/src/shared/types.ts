@@ -191,6 +191,12 @@ export type YogurtApi = {
     onChange(cb: (v: NoteView) => void): () => void
   }
   /** Dummy: note templates */
+  /** Dummy: the next steps of every meeting, and which are ticked off */
+  actions: {
+    list(): Promise<import('./actionItems').ActionItem[]>
+    /** false when there is no such item id */
+    setDone(id: string, done: boolean): Promise<boolean>
+  }
   templates: {
     /** the templates, what this meeting is set to (a template's id or "auto") and the one that gives */
     forMeeting(meetingId: string): Promise<import('./templates').TemplateChoice>

@@ -172,6 +172,10 @@ const api: YogurtApi = {
       return () => { ipcRenderer.removeListener('notes:changed', on) }
     },
   },
+  actions: {
+    list: () => ipcRenderer.invoke('actions:list'),
+    setDone: (id, done) => ipcRenderer.invoke('actions:set-done', id, done),
+  },
   templates: {
     forMeeting: (id) => ipcRenderer.invoke('templates:for-meeting', id),
     list: () => ipcRenderer.invoke('templates:list'),
