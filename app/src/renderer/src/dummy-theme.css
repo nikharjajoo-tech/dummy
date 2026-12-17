@@ -96,3 +96,15 @@
 .dummy-action-owner { font-weight: 600; color: var(--written); }
 .dummy-actions-link { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dummy-actions-link:hover { color: var(--ink); }
+
+/* transcript: copy-all sits left of search; the open search field slides over it */
+.transcript-tools { display:flex;align-items:center;gap:2px; }
+.ghost-btn.transcript-copy { width:32px;height:32px;justify-content:center;padding:0; }
+.transcript-copy[data-state=copied] { color:var(--accent); }
+.note-transcript-tools:has(.transcript-copy) { width:66px;min-width:66px; }
+
+/* the logo's colours (DummyLogo.tsx), in every window including the recording pill and notch */
+:root { --logo-pill-1:#1E1D1A;--logo-pill-2:#2F6B57;--logo-pill-3:#9CC7B5;--logo-word:#161513; }
+@media (prefers-color-scheme: dark) {
+  :root { --logo-pill-1:#EDE9E0;--logo-pill-2:#86C9AF;--logo-pill-3:#4D8B74;--logo-word:#EDE9E0; }
+}

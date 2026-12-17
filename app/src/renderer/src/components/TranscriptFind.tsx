@@ -8,6 +8,7 @@ import { useLanguage } from '../i18n'
 import { command, keys, onMac, pressed } from '../keys'
 import { scrollBehavior } from '../motion'
 import { transcriptFindRanges } from '../transcriptFindRanges'
+import { TranscriptCopy } from './TranscriptCopy'
 
 type Props = {
   lines: ReadonlyArray<{ track: string; startMs: number; text: string }>
@@ -20,10 +21,12 @@ type Props = {
   onFinding: (finding: boolean) => void
   toolbar?: HTMLElement | null
   onClose?: () => void
+  /** the meeting, for the copy-all button */
+  meetingId?: string
 }
 
 /** Search owns its state and paints native text ranges; keystrokes never redraw the transcript. */
-export function TranscriptFind({ lines, list, active, pageScroll = false, playbackInset, beforeScroll, onFinding, toolbar, onClose }: Props) {
+export function TranscriptFind({ lines, list, active, pageScroll = false, playbackInset, beforeScroll, onFinding, toolbar, onClose, meetingId }: Props) {
   useLanguage()
   const countId = useId(), fieldId = useId()
   const [open, setOpen] = useState(false), [query, setQuery] = useState('')
@@ -125,7 +128,7 @@ export function TranscriptFind({ lines, list, active, pageScroll = false, playba
     return () => window.removeEventListener('keydown', onKey, true)
   })
 
-  const control = <div ref={controlRef} className="transcript-toolbar"><div className="transcript-find" data-open={open} onBlur={event => {
+  const control = <div ref={controlRef} className="transcript-toolbar"><div className="transcript-tools">{meetingId && <TranscriptCopy id={meetingId} disabled={!lines.length} />}<div className="transcript-find" data-open={open} onBlur={event => {
     if (open && !event.currentTarget.contains(event.relatedTarget) && !searching) { setOpen(false); onFinding(false) }
   }}>
     <ActionTooltip shortcut={keys('⌘F')}><button ref={trigger} type="button" data-testid="transcript-find-open" className="ghost-btn transcript-find-trigger" aria-label={t('Search the transcript')} aria-expanded={open} aria-hidden={open} aria-controls={fieldId} tabIndex={open ? -1 : 0} onClick={show}><Search size={14} aria-hidden="true" /></button></ActionTooltip>
@@ -152,7 +155,7 @@ export function TranscriptFind({ lines, list, active, pageScroll = false, playba
         </span>
       </div>
     </div>
-  </div>
+  </div></div>
     {onClose && <div className="transcript-actions"><ActionTooltip><button data-testid="transcript-close" onClick={onClose} aria-label={t('Hide transcript')} className="ghost-btn workspace-icon"><ChevronDown size={15} aria-hidden="true" /></button></ActionTooltip></div>}
   </div>
   return active ? toolbar ? createPortal(control, toolbar) : pageScroll ? null : control : null
