@@ -1,0 +1,74 @@
+/* Dummy's own look: warm paper, ink-dark buttons, serif headings (the Mac's New York face, so nothing is downloaded).
+   Loaded after Yogurt's stylesheets and only overrides their colour tokens and a few headings, so upstream changes merge
+   cleanly. The floating recorder (.widget) keeps Yogurt's palette. */
+
+:root:not(.widget) {
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --bg: #FBF8F1;
+  --chrome: #F2EEE3;
+  --card: #F5F1E8;
+  --float: #FFFDF8;
+  --ink: #1E1D1A;
+  --heading: #161513;
+  --written: #3F3D38;
+  --muted: #66625A;
+  --line: #E5DFD2;
+  --row-hover: color-mix(in srgb, var(--ink) 5%, transparent);
+  --playback-bg: #ECE6D8;
+  --control: #EFEADE;
+  --control-hover: #E8E2D4;
+  --control-pressed: #E0D9C9;
+  --selected: #E6DFCF;
+  --accent: #2F6B57;
+  --focus: #2F6B57;
+  --accent-soft: #E3EEE7;
+  --primary: #1E1D1A;
+  --primary-hover: #36342F;
+  --primary-ink: #FBF8F1;
+  --pill-accent: #9CC7B5;
+  --status-live: #2F6B57;
+  --scrim: #1E1D1A33;
+  --shadow: 0 16px 44px #2A22141A, 0 2px 6px #2A22140D;
+  --shadow-soft: 0 1px 2px #2A221410;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.widget) {
+    --bg: #171614;
+    --chrome: #1F1E1B;
+    --card: #1C1B18;
+    --float: #262420;
+    --ink: #EDE9E0;
+    --heading: #F4F0E7;
+    --written: #D2CDC1;
+    --muted: #A6A194;
+    --line: #34312B;
+    --playback-bg: #2A2824;
+    --control: #2A2824;
+    --control-hover: #32302B;
+    --control-pressed: #3A3732;
+    --selected: #302E29;
+    --accent: #86C9AF;
+    --focus: #86C9AF;
+    --accent-soft: color-mix(in srgb, #86C9AF 14%, #171614);
+    --primary: #EDE9E0;
+    --primary-hover: #FFFFFF;
+    --primary-ink: #171614;
+    --pill-accent: #86C9AF;
+    --status-live: #86C9AF;
+  }
+}
+
+/* serif headings: page titles, the meeting's title, and the sections of written notes */
+.note-title-type,
+.native-library > .library-page-heading h1,
+.native-library > h1,
+.library-empty h2,
+.agenda-day h3,
+.note-prose.enhanced :is(h1, h2, h3),
+.chat-answer :is(h1, h2, h3) {
+  font-family: var(--serif);
+  letter-spacing: -.01em;
+}
+.note-title-type { font-weight: 600; }
+.note-prose.enhanced h2 { font-size: 19px; font-weight: 600; }
+.native-library > .library-page-heading h1, .native-library > h1 { font-size: 26px; font-weight: 600; }
